@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI口译评测与进步追踪中心</title>
+  <style>
+    :root {
+      --text: #1f2640;
+      --muted: #6e7693;
+      --bg1: #f7f3ff;
+      --bg2: #f5fbff;
+      --bg3: #fffaf5;
+      --panel: rgba(255, 255, 255, 0.84);
+      --panel-border: rgba(123, 97, 255, 0.12);
+      --shadow: 0 24px 60px rgba(72, 52, 160, 0.15);
+      --purple: #5b4dff;
+      --teal: #00b8a9;
+      --pink: #ec4899;
+      --orange: #f97316;
+      --blue: #0f7bff;
+      --red: #dc2626;
+      --yellow: #d97706;
+      --green: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 12%, rgba(91, 77, 255, 0.18), transparent 28%),
+        radial-gradient(circle at 92% 14%, rgba(0, 184, 169, 0.18), transparent 24%),
+        radial-gradient(circle at 90% 82%, rgba(236, 72, 153, 0.16), transparent 24%),
+        linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 48%, var(--bg3) 100%);
+      min-height: 100vh;
+    }
+
+    .shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 28px 18px 64px;
+    }
+
+    .hero {
+      border-radius: 30px;
+      padding: 34px;
+      color: #fff;
+      background: linear-gradient(135deg, rgba(91, 77, 255, 0.95) 0%, rgba(0, 184, 169, 0.92) 48%, rgba(236, 72, 153, 0.9) 100%);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      bottom: -120px;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.2), transparent 66%);
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 36px;
+      line-height: 1.12;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 860px;
+      line-height: 1.8;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .hero-metrics,
+    .metric-grid,
+    .summary-grid,
+    .grid-2 {
+      display: grid;
+      gap: 16px;
+    }
+
+    .hero-metrics {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 24px;
+    }
+
+    .hero-metric {
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero-metric strong {
+      display: block;
+      font-size: 24px;
+      margin-bottom: 6px;
+    }
+
+    .hero-metric span {
+      color: rgba(255, 255, 255, 0.84);
+      font-size: 13px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(340px, 0.95fr);
+      gap: 22px;
+      margin-top: 22px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(20px);
+      overflow: hidden;
+    }
+
+    .card-header,
+    .card-body {
+      padding: 24px;
+    }
+
+    .card-header {
+      padding-bottom: 0;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .card-header p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 14px;
+      font-weight: 700;
+      color: #2c3358;
+    }
+
+    textarea,
+    input {
+      width: 100%;
+      border: 1px solid rgba(106, 92, 255, 0.16);
+      border-radius: 18px;
+      padding: 15px 16px;
+      font: inherit;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.94);
+      outline: none;
+      transition: box-shadow 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    textarea {
+      min-height: 240px;
+      resize: vertical;
+      line-height: 1.7;
+    }
+
+    textarea:focus,
+    input:focus {
+      border-color: rgba(91, 77, 255, 0.42);
+      box-shadow: 0 0 0 5px rgba(91, 77, 255, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .readonly-box {
+      min-height: 124px;
+      background: linear-gradient(135deg, rgba(91, 77, 255, 0.06), rgba(0, 184, 169, 0.05)), #fff;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .btn,
+    .tiny-btn {
+      border: none;
+      border-radius: 999px;
+      font: inherit;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.18s ease;
+    }
+
+    .btn {
+      padding: 12px 20px;
+    }
+
+    .tiny-btn {
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+
+    .btn:hover:not(:disabled),
+    .tiny-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled,
+    .tiny-btn:disabled {
+      opacity: 0.58;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple) 0%, var(--pink) 100%);
+      box-shadow: 0 16px 30px rgba(122, 80, 255, 0.24);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--teal) 0%, var(--green) 100%);
+      box-shadow: 0 16px 30px rgba(0, 184, 169, 0.2);
+    }
+
+    .btn-soft {
+      background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+      box-shadow: 0 16px 30px rgba(71, 85, 105, 0.18);
+    }
+
+    .btn-archive {
+      background: linear-gradient(135deg, #f59e0b 0%, var(--orange) 100%);
+      box-shadow: 0 16px 30px rgba(249, 115, 22, 0.18);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444 0%, var(--red) 100%);
+      box-shadow: 0 16px 30px rgba(220, 38, 38, 0.18);
+    }
+
+    .status {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .status.error {
+      color: var(--red);
+    }
+
+    .metric-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 24px;
+      margin-bottom: 18px;
+    }
+
+    .metric-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      padding: 18px;
+      color: #fff;
+      min-height: 120px;
+    }
+
+    .metric-card strong {
+      display: block;
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .metric-card span {
+      display: block;
+      font-size: 13px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .metric-card::after {
+      content: "";
+      position: absolute;
+      right: -16px;
+      bottom: -26px;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .m1 { background: linear-gradient(135deg, #7c3aed 0%, #5b4dff 100%); }
+    .m2 { background: linear-gradient(135deg, #00b8a9 0%, #0f7bff 100%); }
+    .m3 { background: linear-gradient(135deg, #f97316 0%, #ef4444 100%); }
+    .m4 { background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%); }
+
+    .summary-grid {
+      grid-template-columns: 1.05fr 0.95fr;
+      margin-top: 18px;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--panel-border);
+      border-radius: 22px;
+      padding: 18px;
+    }
+
+    .panel h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+    }
+
+    .chips,
+    .archive-meta,
+    .archive-actions,
+    .legend,
+    .metric-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #eef2ff;
+      color: #4338ca;
+    }
+
+    .chip.major { background: #fee2e2; color: #991b1b; }
+    .chip.medium { background: #fef3c7; color: #92400e; }
+    .chip.minor { background: #dbeafe; color: #1d4ed8; }
+    .chip.archived { background: #ffedd5; color: #9a3412; }
+    .chip.active { background: #dcfce7; color: #166534; }
+
+    .score-rail {
+      display: grid;
+      gap: 10px;
+    }
+
+    .score-line {
+      display: grid;
+      grid-template-columns: 96px 1fr 68px;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .bar {
+      position: relative;
+      height: 11px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #edf2ff;
+    }
+
+    .bar span {
+      position: absolute;
+      inset: 0 auto 0 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 18px;
+      line-height: 1.8;
+    }
+
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.65;
+      max-height: 560px;
+      overflow: auto;
+      background: #f8faff;
+      border-radius: 18px;
+      padding: 14px;
+      border: 1px solid rgba(91, 77, 255, 0.1);
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid rgba(104, 92, 255, 0.1);
+      border-radius: 22px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      padding: 13px 14px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid #edf0ff;
+      line-height: 1.65;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: linear-gradient(180deg, #eef2ff 0%, #f8faff 100%);
+      color: #4338ca;
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .archive-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .archive-item {
+      border-radius: 20px;
+      padding: 16px;
+      background: linear-gradient(135deg, rgba(91, 77, 255, 0.08), rgba(0, 184, 169, 0.07)), #fff;
+      border: 1px solid rgba(109, 87, 255, 0.1);
+    }
+
+    .archive-title {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .legend {
+      margin: 14px 0 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-line {
+      width: 16px;
+      height: 4px;
+      border-radius: 999px;
+    }
+
+    .metric-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(109, 87, 255, 0.12);
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .metric-option input {
+      width: 16px;
+      height: 16px;
+      padding: 0;
+      margin: 0;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .chart-area {
+      margin-top: 18px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(238, 242, 255, 0.85) 0%, rgba(255, 255, 255, 0.92) 100%);
+      border: 1px solid rgba(109, 87, 255, 0.12);
+      padding: 16px;
+      min-height: 360px;
+    }
+
+    .chart-area svg {
+      width: 100%;
+      height: 320px;
+      display: block;
+    }
+
+    .empty-state {
+      display: grid;
+      place-items: center;
+      min-height: 260px;
+      text-align: center;
+      color: var(--muted);
+      line-height: 1.8;
+      padding: 24px;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    @media (max-width: 1140px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .hero-metrics,
+      .metric-grid,
+      .summary-grid,
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .shell {
+        padding: 16px 14px 50px;
+      }
+
+      .hero {
+        padding: 24px 20px;
+      }
+
+      .hero h1 {
+        font-size: 30px;
+      }
+
+      .card-header,
+      .card-body {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      th,
+      td {
+        min-width: 140px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero">
+      <h1>AI口译评测与进步追踪中心</h1>
+      <p>系统支持全豆包链路：中文清洗、参考译文生成与结构化评测都走豆包接口，并支持自动保存报告、手动归档，以及基于归档记录生成五项指标的进步曲线。当前版本采用相对评分，更适合多次复盘比较。</p>
+      <div class="hero-metrics">
+        <div class="hero-metric"><strong id="heroTotalReports">0</strong><span>已保存报告</span></div>
+        <div class="hero-metric"><strong id="heroArchivedReports">0</strong><span>已归档报告</span></div>
+        <div class="hero-metric"><strong id="heroLatestScore">--</strong><span>最近一次得分</span></div>
+        <div class="hero-metric"><strong id="heroLatestPPM">--</strong><span>最近一次 PPM</span></div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>评测工作台</h2>
+            <p>每次评测完成后会自动生成并保存一份报告。你可以继续查看、归档、删除，并用于后续进步曲线分析。</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="grid-2">
+            <div class="field">
+              <label for="sourceText">源文本（中文）</label>
+              <textarea id="sourceText" placeholder="请输入中文源文本..."></textarea>
+            </div>
+            <div class="field">
+              <label for="studentTranscript">学生口译稿（英文）</label>
+              <textarea id="studentTranscript" placeholder="请输入学生的英文口译转写..."></textarea>
+            </div>
+            <div class="field">
+              <label for="durationMinutes">材料时长（分钟）</label>
+              <input id="durationMinutes" type="number" min="0.1" step="0.1" placeholder="例如：3.5" />
+            </div>
+            <div class="field">
+              <label for="reportTitle">报告标题</label>
+              <input id="reportTitle" type="text" placeholder="例如：第3周新闻发布会练习" />
+            </div>
+            <div class="field full">
+              <label for="scoringRules">评分规则</label>
+              <textarea id="scoringRules" class="readonly-box" readonly>总分：100（相对评分）
+严重程度权重：大问题 3.2 / 中问题 1.8 / 小问题 1.0
+系统会结合源文本长度与材料时长进行归一化，避免长材料被直接扣光
+错译 / 漏译 / 表达 / 选词四项各以 25 分为满分，按相对错误密度折算
+最终得分 = 四项得分之和
+PPM = 最终得分 / 材料时长（分钟）</textarea>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button id="evaluateBtn" class="btn btn-primary">开始评测并保存报告</button>
+            <button id="archiveCurrentBtn" class="btn btn-archive" disabled>归档当前报告</button>
+            <button id="loadLatestBtn" class="btn btn-soft">加载最近报告</button>
+            <span id="status" class="status">准备就绪。</span>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric-card m1"><strong id="metricScore">--</strong><span>最终得分</span></div>
+            <div class="metric-card m2"><strong id="metricPPM">--</strong><span>每分钟得分 PPM</span></div>
+            <div class="metric-card m3"><strong id="metricErrors">--</strong><span>错误总数</span></div>
+            <div class="metric-card m4"><strong id="metricArchiveState">--</strong><span>当前报告状态</span></div>
+          </div>
+
+          <div class="summary-grid">
+            <div class="panel">
+              <h3>评测摘要</h3>
+              <div id="summaryOutput"><div class="muted">报告生成后，这里会显示分类统计、相对评分与主要问题。</div></div>
+            </div>
+            <div class="panel">
+              <h3>JSON结果</h3>
+              <pre id="jsonOutput">暂无结果。</pre>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top: 18px;">
+            <h3>错误明细</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>问题类型</th>
+                    <th>严重程度</th>
+                    <th>源文片段</th>
+                    <th>学生输出</th>
+                    <th>参考译文</th>
+                    <th>评语</th>
+                  </tr>
+                </thead>
+                <tbody id="detailsTableBody">
+                  <tr><td colspan="6" class="muted">暂无错误明细。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>报告中心</h2>
+            <p>已保存报告支持查看、归档、取消归档与删除。归档后可按 5 个指标生成不同颜色的进步曲线。</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="panel" style="margin-bottom: 18px;">
+            <h3>归档进步曲线</h3>
+            <div class="metric-selector">
+              <label class="metric-option"><input type="checkbox" value="mistranslation_score" checked /> 错译得分</label>
+              <label class="metric-option"><input type="checkbox" value="omission_score" checked /> 漏译得分</label>
+              <label class="metric-option"><input type="checkbox" value="expression_score" checked /> 表达得分</label>
+              <label class="metric-option"><input type="checkbox" value="terminology_score" checked /> 选词得分</label>
+              <label class="metric-option"><input type="checkbox" value="ppm" checked /> PPM</label>
+            </div>
+            <div class="action-row" style="margin-top: 14px;">
+              <button id="generateChartBtn" class="btn btn-secondary">生成进步曲线</button>
+              <button id="clearChartBtn" class="btn btn-soft">清空曲线</button>
+            </div>
+            <div id="chartLegend" class="legend"></div>
+            <div id="chartArea" class="chart-area">
+              <div class="empty-state">归档至少 2 份报告后，可按所选指标生成进步曲线。</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>已保存报告</h3>
+            <div id="reportsList" class="archive-list">
+              <div class="muted">暂无已保存报告。</div>
+            </div>
+          </div>
+
+          <p class="footer-note">Vercel 部署版本已改为前端调用同域 `/api/*` 接口，密钥不再直接暴露在浏览器中。当前只需要配置豆包环境变量。历史报告仍保存在本地浏览器存储中。</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "interpreting-eval-reports-v3";
+    const API_BASE_URL = "";
+    const MAX_SCORE = 100;
+    const CATEGORY_MAX_SCORE = 25;
+    const SEVERITY_WEIGHTS = { major: 3.2, medium: 1.8, minor: 1.0 };
+    const SCORE_CURVE_FACTOR = 4.2;
+    const METRIC_CONFIG = {
+      mistranslation_score: { label: "错译得分", color: "#5b4dff" },
+      omission_score: { label: "漏译得分", color: "#00b8a9" },
+      expression_score: { label: "表达得分", color: "#ec4899" },
+      terminology_score: { label: "选词得分", color: "#f97316" },
+      ppm: { label: "PPM", color: "#0f7bff" }
+    };
+
+    const sourceTextEl = document.getElementById("sourceText");
+    const studentTranscriptEl = document.getElementById("studentTranscript");
+    const durationMinutesEl = document.getElementById("durationMinutes");
+    const reportTitleEl = document.getElementById("reportTitle");
+    const evaluateBtn = document.getElementById("evaluateBtn");
+    const archiveCurrentBtn = document.getElementById("archiveCurrentBtn");
+    const loadLatestBtn = document.getElementById("loadLatestBtn");
+    const statusEl = document.getElementById("status");
+    const jsonOutputEl = document.getElementById("jsonOutput");
+    const summaryOutputEl = document.getElementById("summaryOutput");
+    const detailsTableBodyEl = document.getElementById("detailsTableBody");
+    const reportsListEl = document.getElementById("reportsList");
+    const generateChartBtn = document.getElementById("generateChartBtn");
+    const clearChartBtn = document.getElementById("clearChartBtn");
+    const chartAreaEl = document.getElementById("chartArea");
+    const chartLegendEl = document.getElementById("chartLegend");
+    const metricScoreEl = document.getElementById("metricScore");
+    const metricPPMEl = document.getElementById("metricPPM");
+    const metricErrorsEl = document.getElementById("metricErrors");
+    const metricArchiveStateEl = document.getElementById("metricArchiveState");
+    const heroTotalReportsEl = document.getElementById("heroTotalReports");
+    const heroArchivedReportsEl = document.getElementById("heroArchivedReports");
+    const heroLatestScoreEl = document.getElementById("heroLatestScore");
+    const heroLatestPPMEl = document.getElementById("heroLatestPPM");
+
+    let reports = loadReports();
+    let currentReportId = null;
+
+    function setStatus(message, isError = false) {
+      statusEl.textContent = message;
+      statusEl.className = isError ? "status error" : "status";
+    }
+
+    function escapeHtml(text) {
+      return String(text ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      if (Number.isNaN(date.getTime())) return dateString;
+      return date.toLocaleString("zh-CN", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function toReadableType(type) {
+      return {
+        mistranslation: "错译",
+        omission: "漏译",
+        expression: "表达",
+        terminology: "选词"
+      }[type] || type;
+    }
+
+    function toReadableSeverity(severity) {
+      return {
+        major: "大问题",
+        medium: "中问题",
+        minor: "小问题"
+      }[severity] || severity;
+    }
+
+    function getSeverityWeight(severity) {
+      return SEVERITY_WEIGHTS[severity] || SEVERITY_WEIGHTS.medium;
+    }
+
+    function normalizeEvaluationResult(result) {
+      const defaultCounts = {
+        mistranslation: 0,
+        omission: 0,
+        expression: 0,
+        terminology: 0
+      };
+
+      const errors = Array.isArray(result.errors) ? result.errors : [];
+      return {
+        errors: errors.map((error) => ({
+          type: error.type,
+          source_segment: error.source_segment || "",
+          student_output: error.student_output || "",
+          reference: error.reference || "",
+          comment: error.comment || "",
+          severity: ["major", "medium", "minor"].includes(error.severity) ? error.severity : "medium"
+        })),
+        summary: {
+          total_errors: Number.isFinite(result.summary?.total_errors) ? result.summary.total_errors : errors.length,
+          by_type: { ...defaultCounts, ...(result.summary?.by_type || {}) },
+          major_issues: Array.isArray(result.summary?.major_issues) ? result.summary.major_issues : []
+        }
+      };
+    }
+
+    function calculateNormalizationBase(sourceText, durationMinutes) {
+      const sourceUnits = Math.max(1, sourceText.trim().length / 140);
+      const durationUnits = Math.max(1, durationMinutes);
+      return Math.max(2.6, (sourceUnits + durationUnits) / 2);
+    }
+
+    function calculateCategoryScores(errors, sourceText, durationMinutes) {
+      const normalizationBase = calculateNormalizationBase(sourceText, durationMinutes);
+      const weights = {
+        mistranslation_score: 0,
+        omission_score: 0,
+        expression_score: 0,
+        terminology_score: 0
+      };
+      const typeKeyMap = {
+        mistranslation: "mistranslation_score",
+        omission: "omission_score",
+        expression: "expression_score",
+        terminology: "terminology_score"
+      };
+
+      for (const error of errors) {
+        const key = typeKeyMap[error.type];
+        if (key) weights[key] += getSeverityWeight(error.severity);
+      }
+
+      const scores = {};
+      for (const key of Object.keys(weights)) {
+        const ratio = weights[key] / (normalizationBase * SCORE_CURVE_FACTOR);
+        scores[key] = Number((CATEGORY_MAX_SCORE * Math.exp(-ratio)).toFixed(1));
+      }
+
+      return {
+        normalization_base: Number(normalizationBase.toFixed(2)),
+        severity_weights: { ...SEVERITY_WEIGHTS },
+        ...scores
+      };
+    }
+
+    function calculateScore(result, durationMinutes, categoryScores) {
+      const severityCounts = { major: 0, medium: 0, minor: 0 };
+      for (const error of result.errors) severityCounts[error.severity] += 1;
+
+      const finalScore = Number((
+        categoryScores.mistranslation_score +
+        categoryScores.omission_score +
+        categoryScores.expression_score +
+        categoryScores.terminology_score
+      ).toFixed(1));
+
+      return {
+        max_score: MAX_SCORE,
+        final_score: finalScore,
+        total_deduction: Number((MAX_SCORE - finalScore).toFixed(1)),
+        severity_counts: severityCounts,
+        deduction_rules: { ...SEVERITY_WEIGHTS },
+        normalization_base: categoryScores.normalization_base,
+        duration_minutes: durationMinutes,
+        points_per_minute: durationMinutes > 0 ? Number((finalScore / durationMinutes).toFixed(2)) : 0
+      };
+    }
+
+    function buildSummaryHTML(result, scoring, categoryScores) {
+      const breakdown = result.summary.by_type;
+      const issues = result.summary.major_issues;
+      return `
+        <div class="chips" style="margin-bottom: 14px;">
+          <span class="chip">错译：${breakdown.mistranslation}</span>
+          <span class="chip">漏译：${breakdown.omission}</span>
+          <span class="chip">表达：${breakdown.expression}</span>
+          <span class="chip">选词：${breakdown.terminology}</span>
+          <span class="chip">归一化系数：${scoring.normalization_base}</span>
+          <span class="chip major">大问题：${scoring.severity_counts.major}</span>
+          <span class="chip medium">中问题：${scoring.severity_counts.medium}</span>
+          <span class="chip minor">小问题：${scoring.severity_counts.minor}</span>
+        </div>
+        <div class="score-rail">
+          <div class="score-line"><span>错译得分</span><div class="bar"><span style="width:${(categoryScores.mistranslation_score / CATEGORY_MAX_SCORE) * 100}%;"></span></div><strong>${categoryScores.mistranslation_score}</strong></div>
+          <div class="score-line"><span>漏译得分</span><div class="bar"><span style="width:${(categoryScores.omission_score / CATEGORY_MAX_SCORE) * 100}%;"></span></div><strong>${categoryScores.omission_score}</strong></div>
+          <div class="score-line"><span>表达得分</span><div class="bar"><span style="width:${(categoryScores.expression_score / CATEGORY_MAX_SCORE) * 100}%;"></span></div><strong>${categoryScores.expression_score}</strong></div>
+          <div class="score-line"><span>选词得分</span><div class="bar"><span style="width:${(categoryScores.terminology_score / CATEGORY_MAX_SCORE) * 100}%;"></span></div><strong>${categoryScores.terminology_score}</strong></div>
+          <div class="score-line"><span>PPM</span><div class="bar"><span style="width:${Math.min((scoring.points_per_minute / 30) * 100, 100)}%;"></span></div><strong>${scoring.points_per_minute}</strong></div>
+        </div>
+        <div class="muted" style="margin-top: 14px;">当前评分强调多次复盘中的相对变化，而非对长材料做线性绝对扣分。</div>
+        <div style="margin-top: 16px;">
+          <strong style="display:block; margin-bottom: 8px;">主要问题</strong>
+          ${issues.length ? `<ul>${issues.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : `<div class="muted">未识别到突出问题。</div>`}
+        </div>
+      `;
+    }
+
+    function renderErrorDetails(errors) {
+      if (!errors.length) {
+        detailsTableBodyEl.innerHTML = `<tr><td colspan="6" class="muted">本次未识别出具体错误。</td></tr>`;
+        return;
+      }
+
+      detailsTableBodyEl.innerHTML = errors.map((error) => `
+        <tr>
+          <td>${escapeHtml(toReadableType(error.type))}</td>
+          <td><span class="chip ${escapeHtml(error.severity)}">${escapeHtml(toReadableSeverity(error.severity))}</span></td>
+          <td>${escapeHtml(error.source_segment)}</td>
+          <td>${escapeHtml(error.student_output)}</td>
+          <td>${escapeHtml(error.reference)}</td>
+          <td>${escapeHtml(error.comment)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function updateMetricCards(report) {
+      if (!report) {
+        metricScoreEl.textContent = "--";
+        metricPPMEl.textContent = "--";
+        metricErrorsEl.textContent = "--";
+        metricArchiveStateEl.textContent = "--";
+        archiveCurrentBtn.disabled = true;
+        return;
+      }
+
+      metricScoreEl.textContent = report.scoring.final_score;
+      metricPPMEl.textContent = report.scoring.points_per_minute;
+      metricErrorsEl.textContent = report.evaluation.summary.total_errors;
+      metricArchiveStateEl.textContent = report.archived ? "已归档" : "未归档";
+      archiveCurrentBtn.disabled = report.archived;
+    }
+
+    function updateHeroMetrics() {
+      const latest = reports[0];
+      heroTotalReportsEl.textContent = reports.length;
+      heroArchivedReportsEl.textContent = reports.filter((item) => item.archived).length;
+      heroLatestScoreEl.textContent = latest ? latest.scoring.final_score : "--";
+      heroLatestPPMEl.textContent = latest ? latest.scoring.points_per_minute : "--";
+    }
+
+    function renderCurrentReport(report) {
+      currentReportId = report ? report.id : null;
+
+      if (!report) {
+        summaryOutputEl.innerHTML = `<div class="muted">报告生成后，这里会显示分类统计、相对评分与主要问题。</div>`;
+        jsonOutputEl.textContent = "暂无结果。";
+        renderErrorDetails([]);
+        updateMetricCards(null);
+        return;
+      }
+
+      summaryOutputEl.innerHTML = buildSummaryHTML(report.evaluation, report.scoring, report.category_scores);
+      jsonOutputEl.textContent = JSON.stringify({
+        id: report.id,
+        title: report.title,
+        created_at: report.created_at,
+        archived: report.archived,
+        cleaned_text: report.cleaned_text,
+        reference_translation: report.reference_translation,
+        evaluation: report.evaluation,
+        scoring: report.scoring,
+        category_scores: report.category_scores
+      }, null, 2);
+      renderErrorDetails(report.evaluation.errors);
+      updateMetricCards(report);
+    }
+
+    function loadReports() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.sort((a, b) => new Date(b.created_at) - new Date(a.created_at)) : [];
+      } catch (error) {
+        console.error(error);
+        return [];
+      }
+    }
+
+    function saveReports() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+      reports = loadReports();
+      renderReportsList();
+      updateHeroMetrics();
+    }
+
+    function upsertReport(report) {
+      const index = reports.findIndex((item) => item.id === report.id);
+      if (index >= 0) reports[index] = report;
+      else reports.push(report);
+      saveReports();
+    }
+
+    function renderReportsList() {
+      if (!reports.length) {
+        reportsListEl.innerHTML = `<div class="muted">暂无已保存报告。</div>`;
+        return;
+      }
+
+      reportsListEl.innerHTML = reports.map((report) => `
+        <div class="archive-item">
+          <div class="archive-title">${escapeHtml(report.title || "未命名报告")}</div>
+          <div class="archive-meta">
+            <span class="chip">${escapeHtml(formatDate(report.created_at))}</span>
+            <span class="chip">总分：${escapeHtml(report.scoring.final_score)}</span>
+            <span class="chip">PPM：${escapeHtml(report.scoring.points_per_minute)}</span>
+            <span class="chip ${report.archived ? "archived" : "active"}">${report.archived ? "已归档" : "未归档"}</span>
+          </div>
+          <div class="muted">源文长度：${report.source_text.length} 字；学生稿长度：${report.student_transcript.length} 字符；错误总数：${report.evaluation.summary.total_errors}</div>
+          <div class="archive-actions" style="margin-top: 12px;">
+            <button class="tiny-btn btn-primary" data-action="view" data-id="${report.id}">查看</button>
+            <button class="tiny-btn btn-archive" data-action="toggle-archive" data-id="${report.id}">${report.archived ? "取消归档" : "归档"}</button>
+            <button class="tiny-btn btn-danger" data-action="delete" data-id="${report.id}">删除</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function postJSON(url, payload) {
+      if (window.location.protocol === "file:") {
+        throw new Error("当前页面是通过本地文件直接打开的，/api 接口不会生效，所以会出现 load failed。请部署到 Vercel 后通过网址访问，或使用本地开发服务器运行。");
+      }
+
+      let response;
+
+      try {
+        response = await fetch(`${API_BASE_URL}${url}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (networkError) {
+        throw new Error(`请求 ${url} 失败：${networkError.message}`);
+      }
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`接口调用失败（${response.status}）：${errorText}`);
+      }
+
+      return response.json();
+    }
+
+    async function cleanChineseText(sourceText) {
+      const systemPrompt = "你是一名熟悉口译训练语料预处理的语言专家。";
+      const userPrompt = `这是一份CE口译练习的中文源文本，其中部分存在表达不清的地方，请在保持逻辑层次、段落框架不变的情况下，删除冗杂语气助词、重复成分等。\n\n${sourceText}`;
+      const data = await postJSON("/api/clean", { systemPrompt, userPrompt });
+      if (!data.text) throw new Error("豆包清洗接口未返回有效文本。");
+      return data.text.trim();
+    }
+
+    async function translateToEnglish(cleanedText) {
+      const systemPrompt = "You are a senior interpreter and produce concise, natural English for interpreting practice.";
+      const userPrompt = `你是一名资深口译员，这是一份口译源语文本，请你按照口译的标准，基于纽马克的交际翻译策略，对上述文本进行翻译.\n\n${cleanedText}`;
+      const data = await postJSON("/api/translate", { systemPrompt, userPrompt });
+      if (!data.text) throw new Error("豆包参考译文接口未返回有效文本。");
+      return data.text.trim();
+    }
+
+    async function evaluateInterpreting(sourceText, referenceTranslation, studentTranscript) {
+      const systemPrompt = `You are an expert interpreting evaluator.
+
+You MUST return valid JSON.
+
+Compare:
+- Source Text
+- Reference Translation
+- Student Transcript
+
+Identify only:
+- mistranslation
+- omission
+- expression
+- terminology
+
+For each error, assign a severity:
+- major: serious distortion or missing key information
+- medium: clear but non-critical problem affecting quality
+- minor: noticeable but limited issue
+
+Be strict and precise.
+
+Return ONLY JSON.`;
+
+      const userPrompt = `Compare the student's transcript against the reference translation and identify issues based on professional interpreting standards.
+
+Evaluation criteria:
+1. Accuracy:
+- Mistranslation
+- Omission
+2. Expression:
+- Awkward phrasing
+- Unnatural collocation
+3. Terminology:
+- Incorrect word choice
+4. Completeness:
+- Missing key information
+
+Count only these four issue types:
+- mistranslation
+- omission
+- expression
+- terminology
+
+Do not add any extra categories.
+
+Source Text:
+${sourceText}
+
+Reference Translation:
+${referenceTranslation}
+
+Student Transcript:
+${studentTranscript}`;
+
+      const data = await postJSON("/api/evaluate", { systemPrompt, userPrompt });
+      if (!data.result) throw new Error("豆包评测接口未返回有效 JSON。");
+      return data.result;
+    }
+
+    function getReportTitle() {
+      const customTitle = reportTitleEl.value.trim();
+      return customTitle || `口译报告 ${new Date().toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })}`;
+    }
+
+    function createReport(payload) {
+      return {
+        id: crypto.randomUUID ? crypto.randomUUID() : `report-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        title: getReportTitle(),
+        created_at: new Date().toISOString(),
+        archived: false,
+        ...payload
+      };
+    }
+
+    function loadReportIntoInputs(report) {
+      sourceTextEl.value = report.source_text || "";
+      studentTranscriptEl.value = report.student_transcript || "";
+      durationMinutesEl.value = report.scoring?.duration_minutes || "";
+      reportTitleEl.value = report.title || "";
+    }
+
+    function toggleArchive(reportId) {
+      const report = reports.find((item) => item.id === reportId);
+      if (!report) return;
+      report.archived = !report.archived;
+      upsertReport(report);
+      renderCurrentReport(report);
+      setStatus(report.archived ? "报告已归档。" : "报告已取消归档。");
+    }
+
+    function deleteReport(reportId) {
+      const target = reports.find((item) => item.id === reportId);
+      reports = reports.filter((item) => item.id !== reportId);
+      saveReports();
+      if (currentReportId === reportId) renderCurrentReport(reports[0] || null);
+      setStatus(`已删除报告：${target?.title || reportId}`);
+    }
+
+    function generateLegend(metrics) {
+      chartLegendEl.innerHTML = metrics.map((metricKey) => `
+        <span class="legend-item">
+          <span class="legend-line" style="background:${METRIC_CONFIG[metricKey].color};"></span>
+          ${METRIC_CONFIG[metricKey].label}
+        </span>
+      `).join("");
+    }
+
+    function buildChartSVG(dataPoints, metricKeys) {
+      const width = 920;
+      const height = 320;
+      const padding = { top: 18, right: 26, bottom: 54, left: 50 };
+      const chartWidth = width - padding.left - padding.right;
+      const chartHeight = height - padding.top - padding.bottom;
+      const maxValue = Math.max(30, ...dataPoints.flatMap((point) => metricKeys.map((key) => Number(point[key] || 0))));
+      const yMax = Math.ceil(maxValue / 5) * 5;
+      const xStep = dataPoints.length > 1 ? chartWidth / (dataPoints.length - 1) : 0;
+      const x = (index) => padding.left + index * xStep;
+      const y = (value) => padding.top + chartHeight - (value / yMax) * chartHeight;
+
+      const gridLines = Array.from({ length: 6 }, (_, index) => {
+        const value = (yMax / 5) * index;
+        const yPos = y(value);
+        return `
+          <line x1="${padding.left}" y1="${yPos}" x2="${width - padding.right}" y2="${yPos}" stroke="rgba(148, 163, 184, 0.28)" stroke-dasharray="4 6" />
+          <text x="${padding.left - 10}" y="${yPos + 4}" text-anchor="end" font-size="11" fill="#64748b">${value}</text>
+        `;
+      }).join("");
+
+      const xLabels = dataPoints.map((point, index) => `<text x="${x(index)}" y="${height - 18}" text-anchor="middle" font-size="11" fill="#64748b">${escapeHtml(point.shortLabel)}</text>`).join("");
+
+      const lines = metricKeys.map((metricKey) => {
+        const color = METRIC_CONFIG[metricKey].color;
+        const polylinePoints = dataPoints.map((point, index) => `${x(index)},${y(point[metricKey])}`).join(" ");
+        const circles = dataPoints.map((point, index) => `
+          <circle cx="${x(index)}" cy="${y(point[metricKey])}" r="4.5" fill="${color}" />
+          <title>${METRIC_CONFIG[metricKey].label}: ${point[metricKey]} | ${point.label}</title>
+        `).join("");
+        return `<polyline fill="none" stroke="${color}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />${circles}`;
+      }).join("");
+
+      return `
+        <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="口译进步曲线图">
+          ${gridLines}
+          <line x1="${padding.left}" y1="${padding.top}" x2="${padding.left}" y2="${height - padding.bottom}" stroke="#94a3b8" />
+          <line x1="${padding.left}" y1="${height - padding.bottom}" x2="${width - padding.right}" y2="${height - padding.bottom}" stroke="#94a3b8" />
+          ${lines}
+          ${xLabels}
+        </svg>
+      `;
+    }
+
+    function renderProgressChart() {
+      const selectedMetrics = Array.from(document.querySelectorAll('.metric-option input:checked')).map((input) => input.value);
+      const archivedReports = reports.filter((report) => report.archived).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+
+      if (!selectedMetrics.length) {
+        chartLegendEl.innerHTML = "";
+        chartAreaEl.innerHTML = `<div class="empty-state">请至少选择 1 个指标后再生成进步曲线。</div>`;
+        return;
+      }
+
+      if (archivedReports.length < 2) {
+        chartLegendEl.innerHTML = "";
+        chartAreaEl.innerHTML = `<div class="empty-state">至少需要 2 份已归档报告，才能生成进步曲线。</div>`;
+        return;
+      }
+
+      const dataPoints = archivedReports.map((report, index) => ({
+        label: `${report.title} (${formatDate(report.created_at)})`,
+        shortLabel: `${index + 1}`,
+        mistranslation_score: report.category_scores.mistranslation_score,
+        omission_score: report.category_scores.omission_score,
+        expression_score: report.category_scores.expression_score,
+        terminology_score: report.category_scores.terminology_score,
+        ppm: report.scoring.points_per_minute
+      }));
+
+      generateLegend(selectedMetrics);
+      chartAreaEl.innerHTML = buildChartSVG(dataPoints, selectedMetrics);
+      setStatus(`已基于 ${archivedReports.length} 份归档报告生成进步曲线。`);
+    }
+
+    function clearChart() {
+      chartLegendEl.innerHTML = "";
+      chartAreaEl.innerHTML = `<div class="empty-state">归档至少 2 份报告后，可按所选指标生成进步曲线。</div>`;
+    }
+
+    function diagnoseRuntimeEnvironment() {
+      if (window.location.protocol === "file:") {
+        setStatus("当前是 file:// 本地打开模式，后端 /api 接口不可用。", true);
+        summaryOutputEl.innerHTML = `
+          <div class="muted">
+            你现在是直接打开 HTML 文件进行测试，这种方式不会启动 Vercel 的后端函数。
+            <br />
+            因此点击评测时，浏览器请求 <code>/api/clean</code>、<code>/api/translate</code>、<code>/api/evaluate</code> 会直接失败，并显示 <code>load failed</code>。
+            <br /><br />
+            正确测试方式：
+            <br />
+            1. 部署到 Vercel 后，通过线上网址访问
+            <br />
+            2. 或者本地启动一个 HTTP 服务和 API 服务后再测试
+          </div>
+        `;
+      }
+    }
+
+    reportsListEl.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+      const reportId = button.dataset.id;
+      const action = button.dataset.action;
+      const report = reports.find((item) => item.id === reportId);
+      if (!report) return;
+
+      if (action === "view") {
+        loadReportIntoInputs(report);
+        renderCurrentReport(report);
+        setStatus(`已加载报告：${report.title}`);
+      }
+
+      if (action === "toggle-archive") toggleArchive(reportId);
+      if (action === "delete") deleteReport(reportId);
+    });
+
+    evaluateBtn.addEventListener("click", async () => {
+      const sourceText = sourceTextEl.value.trim();
+      const studentTranscript = studentTranscriptEl.value.trim();
+      const durationMinutes = Number(durationMinutesEl.value.trim());
+
+      if (!sourceText || !studentTranscript || !durationMinutesEl.value.trim()) {
+        setStatus("请填写源文本、学生口译稿和材料时长。", true);
+        return;
+      }
+
+      if (!Number.isFinite(durationMinutes) || durationMinutes <= 0) {
+        setStatus("请输入有效的时长（分钟）。", true);
+        return;
+      }
+
+      evaluateBtn.disabled = true;
+      archiveCurrentBtn.disabled = true;
+      jsonOutputEl.textContent = "评测进行中...";
+      summaryOutputEl.innerHTML = `<div class="muted">正在生成评测摘要...</div>`;
+      detailsTableBodyEl.innerHTML = `<tr><td colspan="6" class="muted">正在生成错误明细...</td></tr>`;
+
+      try {
+        setStatus("第 1 步 / 3：正在用豆包清洗中文源文本...");
+        const cleanedText = await cleanChineseText(sourceText);
+        setStatus("第 2 步 / 3：正在用豆包生成参考译文...");
+        const referenceTranslation = await translateToEnglish(cleanedText);
+        setStatus("第 3 步 / 3：正在用豆包评测学生口译稿...");
+        const evaluationResult = await evaluateInterpreting(sourceText, referenceTranslation, studentTranscript);
+        const normalizedResult = normalizeEvaluationResult(evaluationResult);
+        const categoryScores = calculateCategoryScores(normalizedResult.errors, sourceText, durationMinutes);
+        const scoring = calculateScore(normalizedResult, durationMinutes, categoryScores);
+
+        const report = createReport({
+          source_text: sourceText,
+          student_transcript: studentTranscript,
+          cleaned_text: cleanedText,
+          reference_translation: referenceTranslation,
+          evaluation: normalizedResult,
+          scoring,
+          category_scores: categoryScores
+        });
+
+        upsertReport(report);
+        renderCurrentReport(report);
+        loadReportIntoInputs(report);
+        setStatus("评测完成，报告已自动保存。现在可以选择是否归档。");
+      } catch (error) {
+        console.error(error);
+        jsonOutputEl.textContent = JSON.stringify({ error: error.message }, null, 2);
+        summaryOutputEl.innerHTML = `<div class="muted">${escapeHtml(error.message)}</div>`;
+        detailsTableBodyEl.innerHTML = `<tr><td colspan="6" class="muted">${escapeHtml(error.message)}</td></tr>`;
+        updateMetricCards(null);
+        setStatus("评测失败，请查看错误信息。", true);
+      } finally {
+        evaluateBtn.disabled = false;
+      }
+    });
+
+    archiveCurrentBtn.addEventListener("click", () => {
+      if (!currentReportId) return;
+      const report = reports.find((item) => item.id === currentReportId);
+      if (!report || report.archived) return;
+      report.archived = true;
+      upsertReport(report);
+      renderCurrentReport(report);
+      setStatus("当前报告已归档。");
+    });
+
+    loadLatestBtn.addEventListener("click", () => {
+      if (!reports.length) {
+        setStatus("当前没有可加载的报告。", true);
+        return;
+      }
+      const latest = reports[0];
+      loadReportIntoInputs(latest);
+      renderCurrentReport(latest);
+      setStatus(`已加载最近报告：${latest.title}`);
+    });
+
+    generateChartBtn.addEventListener("click", renderProgressChart);
+    clearChartBtn.addEventListener("click", clearChart);
+
+    renderReportsList();
+    updateHeroMetrics();
+    renderCurrentReport(reports[0] || null);
+    diagnoseRuntimeEnvironment();
+  </script>
+</body>
+</html>
